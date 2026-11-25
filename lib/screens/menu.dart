@@ -10,10 +10,18 @@ class MyHomePage extends StatelessWidget {
   final String kelas = "PBP A";
 
   final List<ItemHomepage> items = [
-    ItemHomepage("Lihat Portofolio", Icons.folder_special, const Color(0xFF1976D2)),
+    ItemHomepage(
+      "Lihat Portofolio",
+      Icons.folder_special,
+      const Color(0xFF1976D2),
+    ),
     ItemHomepage("Tambah Proyek", Icons.post_add, const Color(0xFF00897B)),
     ItemHomepage("Tambah Edukasi", Icons.school, const Color(0xFFE65100)),
-    ItemHomepage("Tambah Pengalaman", Icons.work_history, const Color(0xFF6A1B9A)),
+    ItemHomepage(
+      "Tambah Pengalaman",
+      Icons.work_history,
+      const Color(0xFF6A1B9A),
+    ),
     ItemHomepage("Logout", Icons.logout, const Color(0xFFC62828)),
   ];
 
@@ -23,10 +31,7 @@ class MyHomePage extends StatelessWidget {
       appBar: AppBar(
         title: const Text(
           'MyPortfolio',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -66,10 +71,7 @@ class MyHomePage extends StatelessWidget {
                     Text(
                       'Kelola proyek, riwayat edukasi, dan pengalaman profesional Anda.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 14.0,
-                      ),
+                      style: TextStyle(color: Colors.grey[600], fontSize: 14.0),
                     ),
                     const SizedBox(height: 16.0),
 
@@ -112,15 +114,9 @@ class InfoCard extends StatelessWidget {
         padding: const EdgeInsets.all(14.0),
         child: Column(
           children: [
-            Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8.0),
-            Text(
-              content,
-              textAlign: TextAlign.center,
-            ),
+            Text(content, textAlign: TextAlign.center),
           ],
         ),
       ),

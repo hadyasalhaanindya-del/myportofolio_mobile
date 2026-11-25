@@ -32,7 +32,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
   bool _isValidUrl(String value) {
     if (value.trim().isEmpty) return true;
     final uri = Uri.tryParse(value.trim());
-    return uri != null && (uri.isScheme("http") || uri.isScheme("https")) && uri.host.isNotEmpty;
+    return uri != null &&
+        (uri.isScheme("http") || uri.isScheme("https")) &&
+        uri.host.isNotEmpty;
   }
 
   String _formatDate(DateTime? date) {
@@ -74,10 +76,7 @@ class _EducationFormPageState extends State<EducationFormPage> {
       appBar: AppBar(
         title: const Text(
           'Tambah Edukasi Baru',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -106,7 +105,10 @@ class _EducationFormPageState extends State<EducationFormPage> {
                       Expanded(
                         child: Text(
                           "Formulir ini disesuaikan dengan model Education pada backend Django.",
-                          style: TextStyle(fontSize: 13.0, color: Colors.deepOrange),
+                          style: TextStyle(
+                            fontSize: 13.0,
+                            color: Colors.deepOrange,
+                          ),
                         ),
                       ),
                     ],
@@ -236,7 +238,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.calendar_today, size: 18),
                         label: Text(
-                          _startedAt == null ? "Mulai: Pilih Tanggal" : "Mulai: ${_formatDate(_startedAt)}",
+                          _startedAt == null
+                              ? "Mulai: Pilih Tanggal"
+                              : "Mulai: ${_formatDate(_startedAt)}",
                           style: const TextStyle(fontSize: 12),
                         ),
                         onPressed: () => _pickStartDate(context),
@@ -247,7 +251,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.event_available, size: 18),
                         label: Text(
-                          _endedAt == null ? "Selesai: Pilih Tanggal" : "Selesai: ${_formatDate(_endedAt)}",
+                          _endedAt == null
+                              ? "Selesai: Pilih Tanggal"
+                              : "Selesai: ${_formatDate(_endedAt)}",
                           style: const TextStyle(fontSize: 12),
                         ),
                         onPressed: () => _pickEndDate(context),
@@ -256,7 +262,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
                   ],
                 ),
               ),
-              if (_startedAt != null && _endedAt != null && _endedAt!.isBefore(_startedAt!))
+              if (_startedAt != null &&
+                  _endedAt != null &&
+                  _endedAt!.isBefore(_startedAt!))
                 const Padding(
                   padding: EdgeInsets.only(left: 8.0, bottom: 8.0),
                   child: Text(
@@ -283,7 +291,9 @@ class _EducationFormPageState extends State<EducationFormPage> {
                     });
                   },
                   validator: (String? value) {
-                    if (value != null && value.trim().isNotEmpty && !_isValidUrl(value)) {
+                    if (value != null &&
+                        value.trim().isNotEmpty &&
+                        !_isValidUrl(value)) {
                       return "Format URL tidak valid! Harus diawali http:// atau https://";
                     }
                     return null;
@@ -315,10 +325,14 @@ class _EducationFormPageState extends State<EducationFormPage> {
                       ),
                     ),
                     onPressed: () {
-                      if (_startedAt != null && _endedAt != null && _endedAt!.isBefore(_startedAt!)) {
+                      if (_startedAt != null &&
+                          _endedAt != null &&
+                          _endedAt!.isBefore(_startedAt!)) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("Tanggal selesai tidak boleh mendahului tanggal mulai!"),
+                            content: Text(
+                              "Tanggal selesai tidak boleh mendahului tanggal mulai!",
+                            ),
                             backgroundColor: Colors.red,
                           ),
                         );
@@ -326,8 +340,12 @@ class _EducationFormPageState extends State<EducationFormPage> {
                       }
 
                       if (_formKey.currentState!.validate()) {
-                        final catLabel = _categories.firstWhere((e) => e['value'] == _category)['label']!;
-                        final statusLabel = _statusOptions.firstWhere((e) => e['value'] == _status)['label']!;
+                        final catLabel = _categories.firstWhere(
+                          (e) => e['value'] == _category,
+                        )['label']!;
+                        final statusLabel = _statusOptions.firstWhere(
+                          (e) => e['value'] == _status,
+                        )['label']!;
 
                         showDialog(
                           context: context,
@@ -343,15 +361,29 @@ class _EducationFormPageState extends State<EducationFormPage> {
                               content: SingleChildScrollView(
                                 child: ListBody(
                                   children: [
-                                    _buildSummaryRow('Nama Institusi/Sekolah', _title.trim()),
+                                    _buildSummaryRow(
+                                      'Nama Institusi/Sekolah',
+                                      _title.trim(),
+                                    ),
                                     _buildSummaryRow('Kategori', catLabel),
                                     _buildSummaryRow('Status', statusLabel),
-                                    _buildSummaryRow('Deskripsi', _description.trim()),
-                                    _buildSummaryRow('Tanggal Mulai', _formatDate(_startedAt)),
-                                    _buildSummaryRow('Tanggal Selesai', _formatDate(_endedAt)),
+                                    _buildSummaryRow(
+                                      'Deskripsi',
+                                      _description.trim(),
+                                    ),
+                                    _buildSummaryRow(
+                                      'Tanggal Mulai',
+                                      _formatDate(_startedAt),
+                                    ),
+                                    _buildSummaryRow(
+                                      'Tanggal Selesai',
+                                      _formatDate(_endedAt),
+                                    ),
                                     _buildSummaryRow(
                                       'Thumbnail URL',
-                                      _thumbnail.trim().isEmpty ? '(Tidak diisi)' : _thumbnail.trim(),
+                                      _thumbnail.trim().isEmpty
+                                          ? '(Tidak diisi)'
+                                          : _thumbnail.trim(),
                                     ),
                                   ],
                                 ),
@@ -398,13 +430,14 @@ class _EducationFormPageState extends State<EducationFormPage> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              color: Colors.black54,
+            ),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 14),
-          ),
+          Text(value, style: const TextStyle(fontSize: 14)),
           const Divider(),
         ],
       ),

@@ -37,7 +37,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   bool _isValidUrl(String value) {
     if (value.trim().isEmpty) return true;
     final uri = Uri.tryParse(value.trim());
-    return uri != null && (uri.isScheme("http") || uri.isScheme("https")) && uri.host.isNotEmpty;
+    return uri != null &&
+        (uri.isScheme("http") || uri.isScheme("https")) &&
+        uri.host.isNotEmpty;
   }
 
   String _formatDate(DateTime? date) {
@@ -79,10 +81,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       appBar: AppBar(
         title: const Text(
           'Tambah Pengalaman Baru',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).colorScheme.primary,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -111,7 +110,10 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       Expanded(
                         child: Text(
                           "Formulir ini disesuaikan dengan model Experience pada backend Django.",
-                          style: TextStyle(fontSize: 13.0, color: Colors.purple),
+                          style: TextStyle(
+                            fontSize: 13.0,
+                            color: Colors.purple,
+                          ),
                         ),
                       ),
                     ],
@@ -241,7 +243,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.calendar_today, size: 18),
                         label: Text(
-                          _startedAt == null ? "Mulai: Pilih Tanggal" : "Mulai: ${_formatDate(_startedAt)}",
+                          _startedAt == null
+                              ? "Mulai: Pilih Tanggal"
+                              : "Mulai: ${_formatDate(_startedAt)}",
                           style: const TextStyle(fontSize: 12),
                         ),
                         onPressed: () => _pickStartDate(context),
@@ -252,7 +256,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.event_available, size: 18),
                         label: Text(
-                          _endedAt == null ? "Selesai: Pilih Tanggal" : "Selesai: ${_formatDate(_endedAt)}",
+                          _endedAt == null
+                              ? "Selesai: Pilih Tanggal"
+                              : "Selesai: ${_formatDate(_endedAt)}",
                           style: const TextStyle(fontSize: 12),
                         ),
                         onPressed: () => _pickEndDate(context),
@@ -261,7 +267,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   ],
                 ),
               ),
-              if (_startedAt != null && _endedAt != null && _endedAt!.isBefore(_startedAt!))
+              if (_startedAt != null &&
+                  _endedAt != null &&
+                  _endedAt!.isBefore(_startedAt!))
                 const Padding(
                   padding: EdgeInsets.only(left: 8.0, bottom: 8.0),
                   child: Text(
@@ -288,7 +296,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                     });
                   },
                   validator: (String? value) {
-                    if (value != null && value.trim().isNotEmpty && !_isValidUrl(value)) {
+                    if (value != null &&
+                        value.trim().isNotEmpty &&
+                        !_isValidUrl(value)) {
                       return "Format URL tidak valid! Harus diawali http:// atau https://";
                     }
                     return null;
@@ -320,10 +330,14 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       ),
                     ),
                     onPressed: () {
-                      if (_startedAt != null && _endedAt != null && _endedAt!.isBefore(_startedAt!)) {
+                      if (_startedAt != null &&
+                          _endedAt != null &&
+                          _endedAt!.isBefore(_startedAt!)) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("Tanggal selesai tidak boleh mendahului tanggal mulai!"),
+                            content: Text(
+                              "Tanggal selesai tidak boleh mendahului tanggal mulai!",
+                            ),
                             backgroundColor: Colors.red,
                           ),
                         );
@@ -331,8 +345,12 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       }
 
                       if (_formKey.currentState!.validate()) {
-                        final catLabel = _categories.firstWhere((e) => e['value'] == _category)['label']!;
-                        final statusLabel = _statusOptions.firstWhere((e) => e['value'] == _status)['label']!;
+                        final catLabel = _categories.firstWhere(
+                          (e) => e['value'] == _category,
+                        )['label']!;
+                        final statusLabel = _statusOptions.firstWhere(
+                          (e) => e['value'] == _status,
+                        )['label']!;
 
                         showDialog(
                           context: context,
@@ -348,15 +366,29 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                               content: SingleChildScrollView(
                                 child: ListBody(
                                   children: [
-                                    _buildSummaryRow('Judul Pengalaman', _title.trim()),
+                                    _buildSummaryRow(
+                                      'Judul Pengalaman',
+                                      _title.trim(),
+                                    ),
                                     _buildSummaryRow('Kategori', catLabel),
                                     _buildSummaryRow('Status', statusLabel),
-                                    _buildSummaryRow('Deskripsi', _description.trim()),
-                                    _buildSummaryRow('Tanggal Mulai', _formatDate(_startedAt)),
-                                    _buildSummaryRow('Tanggal Selesai', _formatDate(_endedAt)),
+                                    _buildSummaryRow(
+                                      'Deskripsi',
+                                      _description.trim(),
+                                    ),
+                                    _buildSummaryRow(
+                                      'Tanggal Mulai',
+                                      _formatDate(_startedAt),
+                                    ),
+                                    _buildSummaryRow(
+                                      'Tanggal Selesai',
+                                      _formatDate(_endedAt),
+                                    ),
                                     _buildSummaryRow(
                                       'Thumbnail URL',
-                                      _thumbnail.trim().isEmpty ? '(Tidak diisi)' : _thumbnail.trim(),
+                                      _thumbnail.trim().isEmpty
+                                          ? '(Tidak diisi)'
+                                          : _thumbnail.trim(),
                                     ),
                                   ],
                                 ),
@@ -403,13 +435,14 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              color: Colors.black54,
+            ),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 14),
-          ),
+          Text(value, style: const TextStyle(fontSize: 14)),
           const Divider(),
         ],
       ),
