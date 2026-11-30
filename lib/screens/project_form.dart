@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -21,6 +22,21 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   String _projectUrl = "";
   String _projectImageUrl = "";
   bool _isSubmitting = false;
+  bool _isOpening = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final authenticated = await ensureLoggedIn(context);
+      if (!mounted) return;
+      if (!authenticated) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      setState(() => _isOpening = false);
+    });
+  }
 
   bool _isValidUrl(String value) {
     if (value.trim().isEmpty) return true;
@@ -69,9 +85,10 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
       if (!mounted) return;
 
+      final navigator = Navigator.of(context);
       showDialog(
         context: context,
-        builder: (context) {
+        builder: (dialogContext) {
           return AlertDialog(
             title: const Row(
               children: [
@@ -103,9 +120,21 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
             ),
             actions: [
               TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  navigator.pop();
+                  navigator.push(
+                    MaterialPageRoute(
+                      builder: (_) => const ProjectListScreen(),
+                    ),
+                  );
+                },
+                child: const Text('Lihat daftar'),
+              ),
+              TextButton(
                 child: const Text('OK'),
                 onPressed: () {
-                  Navigator.pop(context);
+                  Navigator.pop(dialogContext);
                   _formKey.currentState!.reset();
                   setState(() {
                     _title = "";
@@ -130,7 +159,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
             content: Text('Sesi telah berakhir (401). Silakan login ulang.'),
           ),
         );
-        ensureLoggedIn(context);
+        await ensureLoggedIn(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -165,226 +194,232 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       drawer: const LeftDrawer(),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Card(
-                color: Colors.indigo.shade50,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8.0),
-                  side: BorderSide(color: Colors.indigo.shade200),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(12.0),
-                  child: Row(
-                    children: [
-                      Icon(Icons.info_outline, color: Colors.indigo),
-                      SizedBox(width: 12.0),
-                      Expanded(
-                        child: Text(
-                          "Formulir ini disinkronkan dengan backend DRF melalui endpoint /api/v1/projects/.",
-                          style: TextStyle(
-                            fontSize: 13.0,
-                            color: Colors.indigo,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16.0),
-
-              // === Project Name ===
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: "Contoh: MyPortfolio Website",
-                    labelText: "Nama Proyek (Title) *",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    prefixIcon: const Icon(Icons.title),
-                  ),
-                  onChanged: (String? value) {
-                    setState(() {
-                      _title = value ?? "";
-                    });
-                  },
-                  validator: (String? value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Nama proyek wajib diisi!";
-                    }
-                    if (value.trim().length > 255) {
-                      return "Nama proyek maksimal 255 karakter!";
-                    }
-                    return null;
-                  },
-                ),
-              ),
-
-              // === Technology Used (Tech Stack) ===
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: "Contoh: Flutter, Django, PostgreSQL",
-                    labelText: "Teknologi yang Digunakan (Tech Stack) *",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    prefixIcon: const Icon(Icons.code),
-                  ),
-                  onChanged: (String? value) {
-                    setState(() {
-                      _techStack = value ?? "";
-                    });
-                  },
-                  validator: (String? value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Teknologi yang digunakan wajib diisi!";
-                    }
-                    if (value.trim().length > 255) {
-                      return "Maksimal 255 karakter!";
-                    }
-                    return null;
-                  },
-                ),
-              ),
-
-              // === Project Description ===
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: TextFormField(
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    hintText: "Deskripsikan detail proyek yang Anda buat...",
-                    labelText: "Deskripsi Proyek *",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    prefixIcon: const Icon(Icons.description),
-                  ),
-                  onChanged: (String? value) {
-                    setState(() {
-                      _description = value ?? "";
-                    });
-                  },
-                  validator: (String? value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Deskripsi proyek wajib diisi!";
-                    }
-                    return null;
-                  },
-                ),
-              ),
-
-              // === Project Link / URL ===
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: "Contoh: https://github.com/username/project",
-                    labelText: "Tautan Proyek (URL, Opsional)",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    prefixIcon: const Icon(Icons.link),
-                  ),
-                  onChanged: (String? value) {
-                    setState(() {
-                      _projectUrl = value ?? "";
-                    });
-                  },
-                  validator: (String? value) {
-                    if (value != null &&
-                        value.trim().isNotEmpty &&
-                        !_isValidUrl(value)) {
-                      return "Format URL tidak valid! Harus diawali http:// atau https://";
-                    }
-                    return null;
-                  },
-                ),
-              ),
-
-              // === Project Image URL ===
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: "Contoh: https://example.com/image.png",
-                    labelText: "URL Gambar Proyek (Opsional)",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    prefixIcon: const Icon(Icons.image),
-                  ),
-                  onChanged: (String? value) {
-                    setState(() {
-                      _projectImageUrl = value ?? "";
-                    });
-                  },
-                  validator: (String? value) {
-                    if (value != null && value.trim().isNotEmpty) {
-                      if (value.trim().length > 500) {
-                        return "URL gambar maksimal 500 karakter!";
-                      }
-                      if (!_isValidUrl(value)) {
-                        return "Format URL tidak valid! Harus diawali http:// atau https://";
-                      }
-                    }
-                    return null;
-                  },
-                ),
-              ),
-
-              const SizedBox(height: 16.0),
-
-              // === Tombol Simpan ===
-              Center(
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton.icon(
-                    icon: _isSubmitting
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : const Icon(Icons.save, color: Colors.white),
-                    label: Text(
-                      _isSubmitting ? "Menyimpan..." : "Simpan Proyek",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
+      body: _isOpening
+          ? const Center(child: CircularProgressIndicator())
+          : Form(
+              key: _formKey,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Card(
+                      color: Colors.indigo.shade50,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8.0),
+                        side: BorderSide(color: Colors.indigo.shade200),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.all(12.0),
+                        child: Row(
+                          children: [
+                            Icon(Icons.info_outline, color: Colors.indigo),
+                            SizedBox(width: 12.0),
+                            Expanded(
+                              child: Text(
+                                "Formulir ini disinkronkan dengan backend DRF melalui endpoint /api/v1/projects/.",
+                                style: TextStyle(
+                                  fontSize: 13.0,
+                                  color: Colors.indigo,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    onPressed: _isSubmitting ? null : _submit,
-                  ),
+                    const SizedBox(height: 16.0),
+
+                    // === Project Name ===
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: TextFormField(
+                        decoration: InputDecoration(
+                          hintText: "Contoh: MyPortfolio Website",
+                          labelText: "Nama Proyek (Title) *",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          prefixIcon: const Icon(Icons.title),
+                        ),
+                        onChanged: (String? value) {
+                          setState(() {
+                            _title = value ?? "";
+                          });
+                        },
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return "Nama proyek wajib diisi!";
+                          }
+                          if (value.trim().length > 255) {
+                            return "Nama proyek maksimal 255 karakter!";
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+
+                    // === Technology Used (Tech Stack) ===
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: TextFormField(
+                        decoration: InputDecoration(
+                          hintText: "Contoh: Flutter, Django, PostgreSQL",
+                          labelText: "Teknologi yang Digunakan (Tech Stack) *",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          prefixIcon: const Icon(Icons.code),
+                        ),
+                        onChanged: (String? value) {
+                          setState(() {
+                            _techStack = value ?? "";
+                          });
+                        },
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return "Teknologi yang digunakan wajib diisi!";
+                          }
+                          if (value.trim().length > 255) {
+                            return "Maksimal 255 karakter!";
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+
+                    // === Project Description ===
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: TextFormField(
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          hintText:
+                              "Deskripsikan detail proyek yang Anda buat...",
+                          labelText: "Deskripsi Proyek *",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          prefixIcon: const Icon(Icons.description),
+                        ),
+                        onChanged: (String? value) {
+                          setState(() {
+                            _description = value ?? "";
+                          });
+                        },
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return "Deskripsi proyek wajib diisi!";
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+
+                    // === Project Link / URL ===
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: TextFormField(
+                        decoration: InputDecoration(
+                          hintText:
+                              "Contoh: https://github.com/username/project",
+                          labelText: "Tautan Proyek (URL, Opsional)",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          prefixIcon: const Icon(Icons.link),
+                        ),
+                        onChanged: (String? value) {
+                          setState(() {
+                            _projectUrl = value ?? "";
+                          });
+                        },
+                        validator: (String? value) {
+                          if (value != null &&
+                              value.trim().isNotEmpty &&
+                              !_isValidUrl(value)) {
+                            return "Format URL tidak valid! Harus diawali http:// atau https://";
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+
+                    // === Project Image URL ===
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: TextFormField(
+                        decoration: InputDecoration(
+                          hintText: "Contoh: https://example.com/image.png",
+                          labelText: "URL Gambar Proyek (Opsional)",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8.0),
+                          ),
+                          prefixIcon: const Icon(Icons.image),
+                        ),
+                        onChanged: (String? value) {
+                          setState(() {
+                            _projectImageUrl = value ?? "";
+                          });
+                        },
+                        validator: (String? value) {
+                          if (value != null && value.trim().isNotEmpty) {
+                            if (value.trim().length > 500) {
+                              return "URL gambar maksimal 500 karakter!";
+                            }
+                            if (!_isValidUrl(value)) {
+                              return "Format URL tidak valid! Harus diawali http:// atau https://";
+                            }
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(height: 16.0),
+
+                    // === Tombol Simpan ===
+                    Center(
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          icon: _isSubmitting
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.save, color: Colors.white),
+                          label: Text(
+                            _isSubmitting ? "Menyimpan..." : "Simpan Proyek",
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                          ),
+                          onPressed: _isSubmitting ? null : _submit,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20.0),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20.0),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 

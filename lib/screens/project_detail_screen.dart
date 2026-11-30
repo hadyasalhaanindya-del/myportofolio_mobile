@@ -35,6 +35,11 @@ class ProjectDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
+              'ID: ${project.id ?? 'N/A'}',
+              style: const TextStyle(fontSize: 14, color: Colors.black54),
+            ),
+            const SizedBox(height: 8),
+            Text(
               'Tech Stack: ${project.techStack}',
               style: const TextStyle(
                 fontSize: 16,
@@ -45,12 +50,15 @@ class ProjectDetailScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Text(project.description, style: const TextStyle(fontSize: 15)),
             const SizedBox(height: 12),
-            if (project.projectUrl.isNotEmpty) ...[
-              Text(
-                'URL: ${project.projectUrl}',
-                style: const TextStyle(fontSize: 14, color: Colors.blue),
-              ),
-            ],
+            Text(
+              'URL: ${project.projectUrl.isEmpty ? '(Tidak diisi)' : project.projectUrl}',
+              style: const TextStyle(fontSize: 14, color: Colors.blue),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'URL Gambar: ${project.projectImageUrl.isEmpty ? '(Tidak diisi)' : project.projectImageUrl}',
+              style: const TextStyle(fontSize: 14, color: Colors.black54),
+            ),
           ],
         ),
       ),
