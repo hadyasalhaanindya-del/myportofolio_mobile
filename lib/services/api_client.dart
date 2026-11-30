@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/education.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
@@ -42,11 +44,6 @@ class ApiClient {
     Project project, {
     required String token,
   }) async {
-    // TODO: Send HTTP POST to /api/v1/projects/ with:
-    // - headers: Accept, Content-Type (application/json; charset=UTF-8),
-    // and Authorization ('Token $token')
-    // - body: jsonEncode(project.toJson())
-    // Call _ensureSuccess(response), decode the JSON object, and return Project.fromJson(...)
     final response = await _client.post(
       _uri('/api/v1/projects/'),
       headers: {
@@ -62,10 +59,71 @@ class ApiClient {
     return Project.fromJson(decoded);
   }
 
+  Future<List<Experience>> getExperiences() async {
+    final response = await _client.get(
+      _uri('/api/v1/experiences/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Experience.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Experience> createExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/experiences/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(experience.toJson()),
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return Experience.fromJson(decoded);
+  }
+
+  Future<List<Education>> getEducations() async {
+    final response = await _client.get(
+      _uri('/api/v1/educations/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Education.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Education> createEducation(
+    Education education, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/educations/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(education.toJson()),
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return Education.fromJson(decoded);
+  }
+
   Future<String> obtainToken(String username, String password) async {
-    // TODO: Send HTTP POST to /api/v1/auth/token/ with JSON body
-    // {'username': username, 'password': password}.
-    // Call _ensureSuccess(response) and return decoded['token'] as String.
     final response = await _client.post(
       _uri('/api/v1/auth/token/'),
       headers: {'Content-Type': 'application/json'},
@@ -78,8 +136,6 @@ class ApiClient {
   }
 
   Future<void> logout({required String token}) async {
-    // TODO: Send HTTP POST to /api/v1/auth/logout/ with Authorization: 'Token $token'
-    // and call _ensureSuccess(response).
     final response = await _client.post(
       _uri('/api/v1/auth/logout/'),
       headers: {'Authorization': 'Token $token'},

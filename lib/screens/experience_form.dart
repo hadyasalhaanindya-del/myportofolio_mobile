@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class ExperienceFormPage extends StatefulWidget {
   const ExperienceFormPage({super.key});
@@ -72,6 +77,123 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       setState(() {
         _endedAt = picked;
       });
+    }
+  }
+
+  bool _isSubmitting = false;
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_startedAt != null &&
+        _endedAt != null &&
+        _endedAt!.isBefore(_startedAt!)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "Tanggal selesai tidak boleh mendahului tanggal mulai!",
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final authenticated = await ensureLoggedIn(context);
+    if (!mounted) return;
+    if (!authenticated) return;
+
+    final token = context.read<AuthState>().token;
+    if (token == null) return;
+
+    setState(() => _isSubmitting = true);
+    final experience = Experience(
+      title: _title.trim(),
+      description: _description.trim(),
+      category: _category,
+      thumbnail: _thumbnail.trim().isEmpty ? null : _thumbnail.trim(),
+      startedAt: _startedAt,
+      endedAt: _endedAt,
+      status: _status,
+    );
+
+    try {
+      final created = await context.read<ApiClient>().createExperience(
+        experience,
+        token: token,
+      );
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Row(
+            children: [
+              Icon(Icons.check_circle, color: Colors.green),
+              SizedBox(width: 8),
+              Text('Pengalaman Berhasil Disimpan'),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: ListBody(
+              children: [
+                _buildSummaryRow('Judul Pengalaman', created.title),
+                _buildSummaryRow('Kategori', created.category),
+                _buildSummaryRow('Status', created.status),
+                _buildSummaryRow('Deskripsi', created.description),
+                _buildSummaryRow(
+                  'Thumbnail URL',
+                  created.thumbnail?.isEmpty ?? true
+                      ? '(Tidak diisi)'
+                      : created.thumbnail!,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                _formKey.currentState!.reset();
+                setState(() {
+                  _title = "";
+                  _category = "full-time";
+                  _status = "on going";
+                  _description = "";
+                  _thumbnail = "";
+                  _startedAt = null;
+                  _endedAt = null;
+                });
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.statusCode == 401) {
+        await context.read<AuthState>().logout();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi telah berakhir (401). Silakan login ulang.'),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Gagal menyimpan pengalaman (${e.statusCode}): ${e.message}',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -314,10 +436,19 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton.icon(
-                    icon: const Icon(Icons.save, color: Colors.white),
-                    label: const Text(
-                      "Simpan Pengalaman",
-                      style: TextStyle(
+                    icon: _isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Icon(Icons.save, color: Colors.white),
+                    label: Text(
+                      _isSubmitting ? "Menyimpan..." : "Simpan Pengalaman",
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -329,93 +460,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                         borderRadius: BorderRadius.circular(8.0),
                       ),
                     ),
-                    onPressed: () {
-                      if (_startedAt != null &&
-                          _endedAt != null &&
-                          _endedAt!.isBefore(_startedAt!)) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              "Tanggal selesai tidak boleh mendahului tanggal mulai!",
-                            ),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                        return;
-                      }
-
-                      if (_formKey.currentState!.validate()) {
-                        final catLabel = _categories.firstWhere(
-                          (e) => e['value'] == _category,
-                        )['label']!;
-                        final statusLabel = _statusOptions.firstWhere(
-                          (e) => e['value'] == _status,
-                        )['label']!;
-
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Row(
-                                children: [
-                                  Icon(Icons.check_circle, color: Colors.green),
-                                  SizedBox(width: 8),
-                                  Text('Pengalaman Berhasil Disimpan'),
-                                ],
-                              ),
-                              content: SingleChildScrollView(
-                                child: ListBody(
-                                  children: [
-                                    _buildSummaryRow(
-                                      'Judul Pengalaman',
-                                      _title.trim(),
-                                    ),
-                                    _buildSummaryRow('Kategori', catLabel),
-                                    _buildSummaryRow('Status', statusLabel),
-                                    _buildSummaryRow(
-                                      'Deskripsi',
-                                      _description.trim(),
-                                    ),
-                                    _buildSummaryRow(
-                                      'Tanggal Mulai',
-                                      _formatDate(_startedAt),
-                                    ),
-                                    _buildSummaryRow(
-                                      'Tanggal Selesai',
-                                      _formatDate(_endedAt),
-                                    ),
-                                    _buildSummaryRow(
-                                      'Thumbnail URL',
-                                      _thumbnail.trim().isEmpty
-                                          ? '(Tidak diisi)'
-                                          : _thumbnail.trim(),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  child: const Text('OK'),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    _formKey.currentState!.reset();
-                                    setState(() {
-                                      _title = "";
-                                      _category = "full-time";
-                                      _status = "on going";
-                                      _description = "";
-                                      _thumbnail = "";
-                                      _startedAt = null;
-                                      _endedAt = null;
-                                    });
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                    },
+                    onPressed: _isSubmitting ? null : _submit,
                   ),
                 ),
               ),

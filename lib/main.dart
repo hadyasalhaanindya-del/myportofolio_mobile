@@ -20,7 +20,6 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider.value(value: apiClient),
-        // TODO: Register ChangeNotifierProvider creating AuthState(apiClient)
         ChangeNotifierProvider(create: (_) => AuthState(apiClient)),
       ],
       child: MaterialApp(
